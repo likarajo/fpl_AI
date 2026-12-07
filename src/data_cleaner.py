@@ -4,11 +4,16 @@ import variables
 import os
 import shutil
 import sys
+from i18n import t
+from i18n.cli import bootstrap_language
 
 
 # variables
 next_event = variables.NEXT_EVENT
 all_seasons = variables.ALL_SEASONS
+
+# Resolve language before progress messages (module-level workflow prints).
+bootstrap_language()
 
 
 def get_data(season):
@@ -52,7 +57,7 @@ def get_data(season):
 if not os.path.exists('data'):
 	os.mkdir('data')
 
-print('Collecting player data')
+print(t('cleaner.collecting_players'))
 for season in all_seasons:
 	if len(os.listdir(f'raw_data/{season}/players')) > 0:
 		try:
@@ -119,7 +124,7 @@ except Exception as e:
 os.rename('raw_data/gameweeks.json', 'data/gameweeks.json')
 
 # get the cleaned data for fixtures
-print('Collecting fixtures data')
+print(t('cleaner.collecting_fixtures'))
 df = pandas.read_csv('raw_data/fixtures.csv')
 
 headers = ['event', 'finished', 'team_a', 'team_a_difficulty', 'team_h', 'team_h_difficulty']
@@ -144,7 +149,7 @@ with open('data/fixtures_cleaned.json', 'w', encoding='utf-8') as f:
 
 
 # get the cleaned data for teams
-print('Collecting teams data')
+print(t('cleaner.collecting_teams'))
 df = pandas.read_csv('raw_data/teams.csv')
 
 headers = ['id', 'name']

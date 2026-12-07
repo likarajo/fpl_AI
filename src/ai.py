@@ -1,13 +1,25 @@
 from random import shuffle
 from time import time
 from notify import send_email, html_response
+import argparse
 import json
 import variables
 import numpy as np
+from i18n import t
+from i18n.cli import add_language_argument, bootstrap_language
 
 
 # initialize the global variables
 next_event = variables.NEXT_EVENT
+
+# Internal position keys stay English (data / FPL). Display labels are translated.
+_POSITION_KEYS = ('Goalkeeper', 'Defender', 'Midfielder', 'Forward')
+_POSITION_LABEL_KEYS = {
+    'Goalkeeper': 'position.goalkeeper',
+    'Defender': 'position.defender',
+    'Midfielder': 'position.midfielder',
+    'Forward': 'position.forward',
+}
 
 
 def display_team(team):
@@ -15,19 +27,15 @@ def display_team(team):
     Writes the team onto a file or command line.
     '''
 
-    composition = {
-        'Goalkeeper': [],
-        'Defender': [],
-        'Midfielder': [],
-        'Forward': []
-    }
+    composition = {position: [] for position in _POSITION_KEYS}
 
     for player in team:
         composition[player['position']].append([player["full_name"], player['seasons'][0]['now_cost']])
     
     result = ''
     for position in composition:
-        result += f'\n{position}: '
+        label = t(_POSITION_LABEL_KEYS[position])
+        result += f'\n{label}: '
         result += str(composition[position])
     
     return result
@@ -310,12 +318,12 @@ def save(final_team, max_points):
     '''
     
     with open('final_results.txt', 'w', encoding='UTF-8') as f:
-        f.write(f'Team\'s Budget:\n{variables.BUDGET}\n\n')
-        f.write(f'Team\'s Cost:\n{get_team_cost(final_team)}\n\n')
-        f.write(f'Cost in Hand:\n{round(variables.BUDGET - get_team_cost(final_team),1)}\n\n')
-        f.write(f'Team\'s Strength:\n{len(final_team)}\n\n')
-        f.write(f'Estimated Points:\n{max_points}\n\n')
-        f.write('Final Team:')
+        f.write(f'{t("results.budget")}\n{variables.BUDGET}\n\n')
+        f.write(f'{t("results.cost")}\n{get_team_cost(final_team)}\n\n')
+        f.write(f'{t("results.cost_in_hand")}\n{round(variables.BUDGET - get_team_cost(final_team),1)}\n\n')
+        f.write(f'{t("results.strength")}\n{len(final_team)}\n\n')
+        f.write(f'{t("results.estimated_points")}\n{max_points}\n\n')
+        f.write(t('results.final_team'))
         f.write(f'{display_team(final_team)}')
 
 
@@ -437,15 +445,19 @@ def main():
     
     # get transfers
     transfers = get_transfers()
-    print(f'Evaluated {len(transfers)} transfers.')
+    print(t('cli.evaluated_transfers', count=len(transfers)))
     
     # generate response to be sent
     response = html_response(transfers)
 
     # send email
     send_email(response)
-    print(f'Email sent.')
+    print(t('cli.email_sent'))
 
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description='Fantasy Premier League AI guide')
+    add_language_argument(parser)
+    args = parser.parse_args()
+    bootstrap_language(['--lang', args.lang] if args.lang else [])
     main()

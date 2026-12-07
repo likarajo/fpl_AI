@@ -6,6 +6,15 @@ import pandas as pd
 import csv
 import os
 import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+try:
+    from i18n import t
+except ImportError:  # pragma: no cover - optional when used standalone
+    def t(key, **kwargs):
+        return key
 
 
 def extract_stat_names(dict_of_stats):
@@ -85,7 +94,7 @@ def parse_entry_leagues(data, outfile_base):
         cup_leagues_df = pd.DataFrame.from_records(data["leagues"]["cup"])
         cup_leagues_df.to_csv(os.path.join(outfile_base, 'cup_leagues.csv'))
     except KeyError:
-        print("No cups yet")
+        print(t('scraper.no_cups'))
     h2h_leagues_df = pd.DataFrame.from_records(data["leagues"]["h2h"])
     h2h_leagues_df.to_csv(os.path.join(outfile_base, 'h2h_leagues.csv'))
 
