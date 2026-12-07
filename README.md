@@ -5,6 +5,8 @@ Artificial Intelligence guide for preparing [my team](https://fantasy.premierlea
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/likarajo/fpl_AI/blob/master/LICENSE)
 [![Run AI Bot](https://github.com/likarajo/fpl_AI/workflows/Run%20AI%20Bot/badge.svg)](https://github.com/likarajo/fpl_AI/actions)
 
+**Languages / Idiomas / Langues / Idiomas:** English (default), Español, Français, Português — see [Internationalization](#internationalization).
+
 ## Fantasy Premier League
 
 A.K.A **FPL** in short, it is a game in which participants assemble an imaginary team of real life footballers for a gameweek in the **English Premier League** and score points based on those players' actual statistical performance or their perceived contribution on the field of play. It requires predicting and foreseeing the future of the players' performance.  
@@ -63,6 +65,31 @@ python ai.py
 ```
 cd src
 python ai.py
+```
+
+## Internationalization
+
+User-facing messages (CLI output, email copy, result headings, scraper progress) are loaded from local JSON catalogs under `src/i18n/locales/`. There is no online translation service and no API keys.
+
+| Code | Language |
+|------|----------|
+| `en` | English (default) |
+| `es` | Spanish |
+| `fr` | French |
+| `pt` | Portuguese |
+
+**Choose a language** (first match wins):
+
+1. CLI flag: `python ai.py --lang es`
+2. Environment variable: `FPL_LANG=fr python ai.py`
+3. System locale (`LANG` / `LC_ALL`), with English fallback for unknown locales
+
+Player names, team names, and FPL API values stay untranslated.
+
+**Add a language:** copy `src/i18n/locales/en.json` to `src/i18n/locales/<code>.json`, translate the values (keep `{placeholders}`), add `<code>` to `SUPPORTED_LANGUAGES` in `src/i18n/locale.py`, and note review status in `src/i18n/README.md`. Spanish, French, and Portuguese starters are machine-drafted and need a native-speaker check.
+
+```
+python -m unittest discover -s tests -v
 ```
 
 ## Links

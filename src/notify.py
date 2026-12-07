@@ -6,6 +6,7 @@ import variables
 import smtplib, ssl
 import os
 import json
+from i18n import t
 
 
 with open(f'data/gameweeks.json', 'r') as f:
@@ -109,6 +110,7 @@ def html_response(transfers):
             </tr>
         '''
     
+    gameweek = get_gameweek()
     response = f'''
         <!DOCTYPE html>
         <html>
@@ -116,27 +118,27 @@ def html_response(transfers):
             {style}
         </head>
         <body>
-            <p>Hi Ravgeet, </p>
-            <p>This is <b>Fantasy AI</b>. Hope you had a great last gameweek and ready to fire again this time. After running through the data, I have done the following analysis for gameweek {get_gameweek()}.</p>
-            <h3>Potential Transfers</h3>
+            <p>{t('email.greeting')}</p>
+            <p>{t('email.intro', gameweek=gameweek)}</p>
+            <h3>{t('email.potential_transfers')}</h3>
             <table>
                 <tr>
-                    <th>Out</th>
-                    <th>In</th>
-                    <th>Points</th>
-                    <th>Gain/Loss</th>
+                    <th>{t('email.col_out')}</th>
+                    <th>{t('email.col_in')}</th>
+                    <th>{t('email.col_points')}</th>
+                    <th>{t('email.col_gain_loss')}</th>
                 </tr>
                 {html}
             </table>
             <br>
-            <h3>Important Stats</h3>
-            <p>Next <b>deadline</b> is <b>{get_deadline()}</b></p>
-            <p>Your <b>team value</b> is <b>£{variables.BUDGET}m</b></p>
-            <p>You have <b>£{variables.BANK}m</b> in your <b>bank</b></p>
-            <p>Your overall <b>rank</b> is <b>{variables.RANK}</b></p>
-            <p>Your current <b>points</b> are <b>{variables.CURRENT_POINTS}</b></p>
+            <h3>{t('email.important_stats')}</h3>
+            <p>{t('email.next_deadline', deadline=get_deadline())}</p>
+            <p>{t('email.team_value', budget=variables.BUDGET)}</p>
+            <p>{t('email.bank', bank=variables.BANK)}</p>
+            <p>{t('email.rank', rank=variables.RANK)}</p>
+            <p>{t('email.current_points', points=variables.CURRENT_POINTS)}</p>
             <br>
-            <a href="https://fantasy.premierleague.com/entry/{variables.TEAM_ID}/event/{get_gameweek()-1}" class="btn">Manage your team</a>
+            <a href="https://fantasy.premierleague.com/entry/{variables.TEAM_ID}/event/{gameweek-1}" class="btn">{t('email.manage_team')}</a>
         </body>
         </html>
     '''
@@ -154,7 +156,7 @@ def send_email(content):
     password = variables.PASSWORD
 
     message = MIMEMultipart('alternative')
-    message['Subject'] = f'Fantasy AI - Gameweek {get_gameweek()}'
+    message['Subject'] = t('email.subject', gameweek=get_gameweek())
     message['From'] = sender_email
     message['To'] = receiver_email
     

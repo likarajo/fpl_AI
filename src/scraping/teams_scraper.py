@@ -1,20 +1,21 @@
 # original author : https://github.com/vaastav
 # source: https://github.com/vaastav/Fantasy-Premier-League
 
-from getters import *
-from parsers import *
 import sys
 import os
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from i18n import t
+from i18n.cli import bootstrap_language
+
+from getters import *
+from parsers import *
 
 
-def main():
-    if len(sys.argv) != 2:
-        print("Usage: python teams_scraper.py <team_id>. Eg: python teams_scraper.py 5000")
-        sys.exit(1)
-    
+def main(team_id):
     season = "19_20"
     output_folder = "data/team_data"
-    team_id = int(sys.argv[1])
     
     if not os.path.exists(output_folder):
         os.makedirs(output_folder)
@@ -29,7 +30,13 @@ def main():
 
 
 if __name__ == '__main__':
+    _, remaining = bootstrap_language()
+    if len(remaining) != 2:
+        print(t('scraper.teams_usage'))
+        sys.exit(1)
+
+    team_id = int(remaining[1])
     start = time.time()
-    main()
+    main(team_id)
     finish = time.time()
-    print(f'Took {round(finish-start, 2)} seconds.')
+    print(t('scraper.took_seconds', seconds=round(finish-start, 2)))
